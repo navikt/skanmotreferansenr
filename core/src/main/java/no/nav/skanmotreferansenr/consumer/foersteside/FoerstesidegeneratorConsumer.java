@@ -11,7 +11,10 @@ import org.slf4j.MDC;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
+
+import java.net.SocketException;
 
 import static java.lang.String.format;
 import static no.nav.skanmotreferansenr.consumer.NavHeaders.NAV_CALL_ID;
@@ -63,6 +66,12 @@ public class FoerstesidegeneratorConsumer {
 				} else {
 					return new HentMetadataFoerstesideFunctionalException(format("HentMetadataFoersteside feilet funksjonelt med statusKode=%s. Feilmelding=%s",
 							response.getStatusCode(), response.getMessage()), response);
+				}
+			}
+			if (error instanceof WebClientRequestException exception) {
+				if (error.getCause() instanceof SocketException) {
+					return new HentMetadataFoerstesideTechnicalException(format("HentMetadataFoersteside kunne ikke nå Førstesidegenerator. Feilmelding=%s",
+						error.getMessage()), exception);
 				}
 			}
 			return new HentMetadataFoerstesideFunctionalException(format("HentMetadataFoersteside feilet med ukjent funksjonell feil. Feilmelding=%s",
