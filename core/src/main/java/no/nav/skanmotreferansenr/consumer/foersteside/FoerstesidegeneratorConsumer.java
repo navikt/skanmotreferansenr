@@ -14,8 +14,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
-import java.net.SocketException;
-
 import static java.lang.String.format;
 import static no.nav.skanmotreferansenr.consumer.NavHeaders.NAV_CALL_ID;
 import static no.nav.skanmotreferansenr.consumer.azure.AzureOAuthEnabledWebClientConfig.CLIENT_REGISTRATION_FOERSTESIDEGENERATOR;
@@ -69,10 +67,8 @@ public class FoerstesidegeneratorConsumer {
 				}
 			}
 			if (error instanceof WebClientRequestException exception) {
-				if (error.getCause() instanceof SocketException) {
-					return new HentMetadataFoerstesideTechnicalException(format("HentMetadataFoersteside kunne ikke nå Førstesidegenerator. Feilmelding=%s",
-						error.getMessage()), exception);
-				}
+				return new HentMetadataFoerstesideTechnicalException(format("HentMetadataFoersteside kunne ikke nå Førstesidegenerator. Feilmelding=%s",
+					error.getMessage()), exception);
 			}
 			return new HentMetadataFoerstesideFunctionalException(format("HentMetadataFoersteside feilet med ukjent funksjonell feil. Feilmelding=%s",
 					error.getMessage()), error);
